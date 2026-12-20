@@ -16,7 +16,7 @@ MARKER = re.compile(rb"^<!-- workspace-kit managed: ([0-9a-f]{64}) -->\n", re.MU
 
 def render(kit):
     version = (kit / "VERSION").read_text().strip()
-    location = json.dumps(str(kit), ensure_ascii=False)
+    location = json.dumps(kit.as_posix(), ensure_ascii=False)
     frontmatter = (
         "---\nname: project-bootstrap\n"
         "description: Initialize, inspect, adopt or upgrade a project or company AI workspace using Project Workspace.\n"

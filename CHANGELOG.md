@@ -1,5 +1,13 @@
 # Release history
 
+## 0.8.1 — 2026-12-20
+
+- Use portable Markdown paths for company links and user-scoped bootstrap instructions.
+- Preserve consistent CRLF line endings during migration and detect locally edited managed copies.
+- Restore relative symlinks using native path syntax on Windows.
+- Run Python 3.9 checks on Ubuntu 24.04 and publish the official installation URL.
+- [0.8.0 to 0.8.1 migration](migrations/0.8.0-to-0.8.1.md).
+
 ## 0.8.0 — 2026-12-20
 
 - Diagnose native Codex project config and individual hook trust, without a model turn.

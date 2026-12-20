@@ -276,8 +276,8 @@ def render(info, name, purpose, company, selected=None, excluded=()):
                 prefix = company["relative_root"]
                 content += (
                     "\n## Company scope\n\n"
-                    f"Read the [company policy]({prefix}/{COMPANY_POLICY}) and "
-                    f"[shared resources]({prefix}/{COMPANY_RESOURCES}) as applicable. "
+                    f"Read the [company policy]({prefix}/{COMPANY_POLICY.as_posix()}) and "
+                    f"[shared resources]({prefix}/{COMPANY_RESOURCES.as_posix()}) as applicable. "
                     "Use only resources explicitly assigned to this project. Keep task state and "
                     "project configuration local.\n"
                 )

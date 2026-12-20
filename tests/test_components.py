@@ -181,7 +181,7 @@ class ComponentTests(unittest.TestCase):
         rules.write_text("# Updated rules\n")
         self.command(helper, repo, "--mode", "copy", "--apply")
         self.assertIn("# Updated rules", agent.read_text())
-        agent.write_text(agent.read_text() + "Local change\n")
+        agent.write_bytes((agent.read_text() + "Local change\n").replace("\n", "\r\n").encode())
         self.command(helper, repo, "--mode", "copy", "--apply", status=1)
         self.assertIn("Local change", agent.read_text())
 
