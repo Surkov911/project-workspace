@@ -1,0 +1,25 @@
+{
+  "id": "database-dbhub",
+  "version": "0.5.0",
+  "dependencies": [],
+  "private_paths": [
+    "bin/mcp-servers/dbhub/node_modules/"
+  ],
+  "files": {
+    "components/database-dbhub/dbhub.py": [
+      "bin/database/dbhub.py"
+    ],
+    "components/database-dbhub/dbhub-readonly.toml": [
+      "bin/database/dbhub-readonly.toml"
+    ],
+    "components/database-dbhub/dbhub-writable.toml": [
+      "bin/database/dbhub-writable.toml"
+    ],
+    "components/database-dbhub/package/package.json": [
+      "bin/mcp-servers/dbhub/package.json"
+    ],
+    "components/database-dbhub/database-access.md": [
+      "docs/runbooks/database-access.md"
+    ]
+  }
+}

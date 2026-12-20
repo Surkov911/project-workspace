@@ -1,0 +1,55 @@
+{
+  "id": "engineering-workflows",
+  "version": "0.5.0",
+  "dependencies": [],
+  "files": {
+    "components/engineering-workflows/skills/brainstorming/SKILL.md": [
+      ".agents/skills/brainstorming/SKILL.md",
+      ".claude/skills/brainstorming/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/design/SKILL.md": [
+      ".agents/skills/design/SKILL.md",
+      ".claude/skills/design/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/writing-plans/SKILL.md": [
+      ".agents/skills/writing-plans/SKILL.md",
+      ".claude/skills/writing-plans/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/debug/SKILL.md": [
+      ".agents/skills/debug/SKILL.md",
+      ".claude/skills/debug/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/investigate/SKILL.md": [
+      ".agents/skills/investigate/SKILL.md",
+      ".claude/skills/investigate/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/audit/SKILL.md": [
+      ".agents/skills/audit/SKILL.md",
+      ".claude/skills/audit/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/verification/SKILL.md": [
+      ".agents/skills/verification/SKILL.md",
+      ".claude/skills/verification/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/review/SKILL.md": [
+      ".agents/skills/review/SKILL.md",
+      ".claude/skills/review/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/check-docs/SKILL.md": [
+      ".agents/skills/check-docs/SKILL.md",
+      ".claude/skills/check-docs/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/task-finish/SKILL.md": [
+      ".agents/skills/task-finish/SKILL.md",
+      ".claude/skills/task-finish/SKILL.md"
+    ],
+    "components/engineering-workflows/skills/tdd/SKILL.md": [
+      ".agents/skills/tdd/SKILL.md",
+      ".claude/skills/tdd/SKILL.md"
+    ],
+    "components/engineering-workflows/workflows.md": [
+      "docs/runbooks/engineering-workflows.md"
+    ]
+  },
+  "private_paths": []
+}

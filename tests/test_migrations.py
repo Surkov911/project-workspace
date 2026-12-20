@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -155,6 +156,32 @@ class MigrationTests(unittest.TestCase):
         self.assertTrue(self.cli("check", project, status=1)["drift"])
         self.cli("upgrade", project, "--accept-company", "--apply")
         self.assertFalse(self.cli("check", project)["drift"])
+
+    def test_upgrade_legacy_windows_company_links_from_0_8_0(self):
+        old = self.release("0.8.0")
+        company = self.parent / "company"
+        project = company / "project"
+        self.cli("init", company, "--profile", "company", "--apply", cli=old)
+        self.cli("init", project, "--with", "workspace-transfer", "--apply", cli=old)
+        state_path = project / STATE
+        state = json.loads(state_path.read_text())
+        entry = next(item for item in state["managed_files"] if item["path"] == "AGENTS.md")
+        baseline = project / entry["baseline_path"]
+        agent = project / "AGENTS.md"
+        legacy = baseline.read_bytes().replace(b"docs/runbooks/company-policy.md", b"docs\\runbooks\\company-policy.md")
+        legacy = legacy.replace(b"docs/reference/company-resources.md", b"docs\\reference\\company-resources.md")
+        baseline.write_bytes(legacy)
+        agent.write_bytes(legacy.replace(b"# project", b"# Local project"))
+        entry["baseline_sha256"] = hashlib.sha256(legacy).hexdigest()
+        state_path.write_text(json.dumps(state))
+        plan = self.cli("upgrade", project, "--apply")
+        self.assertEqual(plan["migration_ids"], ["0.8.0-to-0.8.1"])
+        self.assertIn("# Local project", agent.read_text())
+        self.assertIn("../docs/runbooks/company-policy.md", agent.read_text())
+        self.assertIn("../docs/reference/company-resources.md", agent.read_text())
+        after = state_path.read_bytes()
+        self.assertIn("already at requested release", self.cli("upgrade", project, status=1)["operation"])
+        self.assertEqual(state_path.read_bytes(), after)
 
     def test_project_adopted_before_company_exists(self):
         company = self.parent / "company"

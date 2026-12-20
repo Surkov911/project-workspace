@@ -1,6 +1,6 @@
 # Target architecture and delivery roadmap
 
-**Status:** Proposed evolution of the 0.1.0 initialization kit. The 0.8.0 kit implements the documented methodology, bootstrap skills, starter templates,
+**Status:** Proposed evolution of the 0.1.0 initialization kit. The 0.8.1 kit implements the documented methodology, bootstrap skills, starter templates,
 migration contract, company hierarchy, CLI for inspect, init, check, adopt, upgrade, resume, rollback and finalize, and a reusable component catalog. Subsequent automation and
 remaining validation follow the roadmap below. See the [CLI guide](cli.md).
 

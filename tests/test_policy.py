@@ -72,7 +72,7 @@ class WorkspacePolicyTest(unittest.TestCase):
             self.assertEqual([item["action"] for item in unchanged["changes"]], ["unchanged", "unchanged"])
             state = json.loads((root / "bin/workspace-standard/state.json").read_text())
             self.assertEqual(state["status"], "in_progress")
-            self.assertEqual(state["target_version"], "0.8.0")
+            self.assertEqual(state["target_version"], (KIT / "VERSION").read_text().strip())
             codex.unlink()
             run(hooks / "configure.py", "--client", "codex", "--disable", "--apply")
             self.assertFalse(codex.exists())

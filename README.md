@@ -5,7 +5,7 @@
 Set up a consistent workspace for Codex and Claude Code, bring existing projects into a shared
 working model, and upgrade their AI environment as the methodology evolves.
 
-**Version 0.8.0 · MIT · Python + Git · macOS, Linux and Windows design target**
+**Version 0.8.1 · MIT · Python + Git · macOS, Linux and Windows design target**
 
 ## Why Project Workspace?
 
