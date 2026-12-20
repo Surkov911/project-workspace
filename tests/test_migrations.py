@@ -116,7 +116,7 @@ class MigrationTests(unittest.TestCase):
                 root = self.parent / ("project-" + version)
                 self.cli("init", root, "--name", "Project custom name", "--apply", cli=self.release(version))
                 path = root / "AGENTS.md"
-                path.write_text(path.read_text().replace("# Project custom name", "# Local project name"))
+                path.write_bytes(path.read_text().replace("# Project custom name", "# Local project name").replace("\n", "\r\n").encode())
                 before = path.read_bytes()
                 old_state = (root / STATE).read_bytes()
                 plan = self.cli("upgrade", root)
@@ -128,6 +128,7 @@ class MigrationTests(unittest.TestCase):
                 self.assertEqual(result["status"], "applied")
                 self.assertIn("# Local project name", path.read_text())
                 self.assertIn("ai-environment.md", path.read_text())
+                self.assertNotIn(b"\n", path.read_bytes().replace(b"\r\n", b""))
                 state = json.loads((root / STATE).read_text())
                 self.assertEqual(state["target_version"], (KIT / "VERSION").read_text().strip())
                 self.assertIsNone(state["adopted_version"])

@@ -62,6 +62,11 @@ def merge_text(local, base, incoming):
         return incoming
     if incoming == base or local == incoming:
         return local
+    # Windows editors can convert every line to CRLF while editing only one line.
+    # Merge consistent line endings, then restore the local file's convention.
+    crlf = b"\r\n" in local and b"\n" not in local.replace(b"\r\n", b"")
+    if crlf:
+        local, base, incoming = (data.replace(b"\r\n", b"\n") for data in (local, base, incoming))
     with tempfile.TemporaryDirectory(prefix="workspace-merge-") as directory:
         paths = [Path(directory) / name for name in ("local", "base", "incoming")]
         for path, data in zip(paths, (local, base, incoming)):
@@ -69,7 +74,9 @@ def merge_text(local, base, incoming):
         result = subprocess.run(
             ["git", "merge-file", "--stdout", *map(str, paths)], capture_output=True, check=False
         )
-    return result.stdout if result.returncode == 0 else None
+    if result.returncode != 0:
+        return None
+    return result.stdout.replace(b"\n", b"\r\n") if crlf else result.stdout
 
 
 def preferred_control(root):

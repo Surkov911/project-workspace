@@ -399,7 +399,7 @@ def extract(archive, entries, members, root):
             resolved = (target.parent / entry["target"]).resolve()
             if not resolved.is_relative_to(root):
                 raise TransferError("Archive symlink chain escapes workspace")
-            target.symlink_to(entry["target"], target_is_directory=resolved.is_dir())
+            target.symlink_to(Path(entry["target"]), target_is_directory=resolved.is_dir())
     for path, entry in entries.items():
         if entry["type"] == "link" and not (root / path.as_posix()).resolve().is_relative_to(root):
             raise TransferError("Restored symlink chain escapes workspace")

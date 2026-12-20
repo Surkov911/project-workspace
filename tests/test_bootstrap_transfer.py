@@ -63,7 +63,7 @@ class BootstrapTransferTests(unittest.TestCase):
         first = codex / "project-bootstrap/SKILL.md"
         second = claude / "project-bootstrap/SKILL.md"
         self.assertEqual(first.read_bytes(), second.read_bytes())
-        self.assertIn(str(KIT), first.read_text())
+        self.assertIn(KIT.as_posix(), first.read_text())
         repeat = self.command(installer, *arguments, "--apply")
         self.assertTrue(all(row["action"] == "unchanged" for row in repeat["actions"]))
         first.write_text(first.read_text() + "\nLocal instruction\n")
@@ -81,7 +81,7 @@ class BootstrapTransferTests(unittest.TestCase):
         (moved / "VERSION").write_text("0.6.1")
         result = self.command(moved / "bin/install-bootstrap.py", *arguments, "--apply")
         self.assertEqual(result["actions"][0]["action"], "update")
-        self.assertIn(str(moved), (codex / "project-bootstrap/SKILL.md").read_text())
+        self.assertIn(moved.as_posix(), (codex / "project-bootstrap/SKILL.md").read_text())
 
     def test_backup_restore_preserves_local_history_and_reports_relocation(self):
         first = self.repo(self.root / "services/api")
@@ -189,7 +189,7 @@ class BootstrapTransferTests(unittest.TestCase):
         target.write_text("shared")
         link = self.root / "alias.md"
         try:
-            link.symlink_to("docs/shared.md")
+            link.symlink_to(Path("docs/shared.md"))
         except OSError:
             self.skipTest("Symlink creation unavailable")
         outside = self.parent / "outside.txt"

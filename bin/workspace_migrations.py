@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import subprocess
 
 import migration_engine as journal
@@ -179,8 +179,8 @@ def company_block(company):
     prefix = company["relative_root"]
     return (
         "\n## Company scope\n\n"
-        f"Read the [company policy]({prefix}/{ws.COMPANY_POLICY}) and "
-        f"[shared resources]({prefix}/{ws.COMPANY_RESOURCES}) as applicable. "
+        f"Read the [company policy]({prefix}/{ws.COMPANY_POLICY.as_posix()}) and "
+        f"[shared resources]({prefix}/{ws.COMPANY_RESOURCES.as_posix()}) as applicable. "
         "Use only resources explicitly assigned to this project. Keep task state and project configuration local.\n"
     ).encode()
 
@@ -192,8 +192,8 @@ def company_template(relative, base, previous, company):
     if relative == Path("AGENTS.md"):
         if previous:
             old = previous["relative_root"]
-            return base.replace(f"{old}/{ws.COMPANY_POLICY}".encode(), f"{prefix}/{ws.COMPANY_POLICY}".encode()).replace(
-                f"{old}/{ws.COMPANY_RESOURCES}".encode(), f"{prefix}/{ws.COMPANY_RESOURCES}".encode()
+            return base.replace(f"{old}/{ws.COMPANY_POLICY.as_posix()}".encode(), f"{prefix}/{ws.COMPANY_POLICY.as_posix()}".encode()).replace(
+                f"{old}/{ws.COMPANY_RESOURCES.as_posix()}".encode(), f"{prefix}/{ws.COMPANY_RESOURCES.as_posix()}".encode()
             )
         return base + company_block(company)
     if relative == Path("docs/reference/workspace.md"):
@@ -214,6 +214,11 @@ def upgraded_baseline(relative, old_baseline, old_sources, new_sources, source, 
     new_content = release_file(version, new_source, version)
     if relative == Path("AGENTS.md") and previous:
         suffix = company_block(previous)
+        legacy_suffix = suffix
+        for path in (ws.COMPANY_POLICY, ws.COMPANY_RESOURCES):
+            legacy_suffix = legacy_suffix.replace(path.as_posix().encode(), str(PureWindowsPath(path)).encode())
+        if old_baseline.endswith(legacy_suffix):
+            suffix = legacy_suffix
         if old_baseline.endswith(suffix):
             rendered_root = old_baseline[:-len(suffix)]
             baseline = journal.merge_text(rendered_root, old_content, new_content)

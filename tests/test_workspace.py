@@ -54,7 +54,7 @@ class WorkspaceTests(unittest.TestCase):
             (root / ".agents/skills/task/SKILL.md").read_bytes(),
             (root / ".claude/skills/task/SKILL.md").read_bytes(),
         )
-        for private in ["bin/memory/MEMORY.md", str(STATE), "docs/tasks/_template/state.md",
+        for private in ["bin/memory/MEMORY.md", STATE.as_posix(), "docs/tasks/_template/state.md",
                         "docs/reference/workspace.md"]:
             self.assertEqual(self.git(root, "check-ignore", "--", private), private)
         state_before = (root / STATE).read_bytes()

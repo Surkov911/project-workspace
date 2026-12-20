@@ -39,6 +39,7 @@ def copy_status(path):
         return None
     data = path.read_bytes()
     first, separator, body = data.partition(b"\n")
+    first = first.removesuffix(b"\r")
     prefix = b"<!-- workspace-standard managed copy: "
     if not separator or not first.startswith(prefix) or not first.endswith(b" -->"):
         return None
