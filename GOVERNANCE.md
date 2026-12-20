@@ -11,5 +11,8 @@ write access to the official repository or assign contributors' copyright to the
 When hosting the public repository on GitHub, configure the main branch to require pull
 requests, maintainer review and successful CI checks; restrict direct writes and force pushes,
 and keep automatic merging disabled unless the owner deliberately changes that policy.
-Hosting permissions establish the actual merge boundary. See
+The repository uses squash merges and deletes merged topic branches. The sole owner retains
+the administrator exemption for owner-maintained changes; contributors require review.
+Protect released version tags against updates and deletions. Publish release assets through
+immutable releases after verifying their checksums. Hosting permissions establish the actual merge boundary. See
 [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).

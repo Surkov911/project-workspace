@@ -22,5 +22,7 @@ code outside the distribution. Preserve the MIT license and founder copyright no
 
 After the actual public repository is created, set its URL in the installation examples,
 configure maintainer access and branch protections according to [governance](GOVERNANCE.md),
-then run the [contributor checks](CONTRIBUTING.md). The first public publication and hosting
+then run the [contributor checks](CONTRIBUTING.md). With immutable releases enabled, create a
+draft, attach the reviewed archive and checksum, verify both and publish the draft. The first
+public publication and hosting
 settings require the owner's explicit authorization.
