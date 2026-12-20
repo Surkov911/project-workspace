@@ -345,8 +345,15 @@ def upgrade(args, root, version):
 def finalize(args, root, version):
     expected_state = file_content(existing_path(root, ws.STATE))
     state = ws.installed(root)
-    if not state or state.get("target_version") != version or state.get("status") != "in_progress":
+    if not state or state.get("target_version") != version or state.get("status") not in ("in_progress", "ready"):
         raise WorkspaceError("No pending installed target for this release")
+    clients = ("codex", "claude")
+    selected = [client for client in clients if not args.clients or client in args.clients]
+    previously_accepted = [client for client in clients if state["clients"][client]["status"] == "passed"]
+    if state["status"] == "ready" and all(client in previously_accepted for client in selected):
+        raise WorkspaceError("Selected clients are already accepted for this release")
+    accepted = [client for client in clients if client in selected or client in previously_accepted]
+    deferred = [client for client in clients if client not in accepted]
     evidence_path = existing_path(root, args.evidence)
     evidence_data = file_content(evidence_path)
     if evidence_data is None:
@@ -359,7 +366,7 @@ def finalize(args, root, version):
     acceptance_id = state.get("acceptance_id")
     if not acceptance_id or evidence.get("acceptance_id") != acceptance_id:
         raise WorkspaceError("Acceptance evidence belongs to a different initialization or migration")
-    for area in ("codex", "claude", "project"):
+    for area in (*selected, "project"):
         item = evidence.get(area, {})
         if not isinstance(item, dict) or item.get("status") != "passed" or not isinstance(item.get("evidence"), str) or not item["evidence"].strip():
             raise WorkspaceError(f"Missing passing acceptance evidence: {area}")
@@ -373,7 +380,8 @@ def finalize(args, root, version):
     required.update(item["path"] for item in report["drift"] if item["status"] == "locally modified")
     if required - reviewed:
         blockers.append({"status": "local/project-owned paths require review", "paths": sorted(required - reviewed)})
-    result = {"operation": "finalize", "target_version": version, "acceptance_id": acceptance_id, "blockers": blockers}
+    result = {"operation": "finalize", "target_version": version, "acceptance_id": acceptance_id,
+              "accepted_clients": accepted, "deferred_clients": deferred, "blockers": blockers}
     if blockers or not args.apply:
         return result, 1 if blockers else 0
     active = state.get("active_migration") or {}
@@ -381,15 +389,17 @@ def finalize(args, root, version):
     for step in active.get("steps", []):
         state.setdefault("completed_migrations", []).append({
             **step, "applied_via_target": version, "completed_at": timestamp,
-            "evidence_path": Path(args.evidence).as_posix(),
+            "evidence_path": Path(args.evidence).as_posix(), "accepted_clients": accepted,
         })
+    verification = state.get("verification", []) if state["status"] == "ready" else []
+    verification.append({"area": "acceptance", "status": "passed", "clients": selected,
+                         "path": Path(args.evidence).as_posix(), "sha256": digest(evidence_data)})
     state.update({
         "adopted_version": version, "status": "ready", "active_migration": None,
-        "verification": [{"area": "acceptance", "status": "passed", "path": Path(args.evidence).as_posix(),
-                          "sha256": digest(evidence_data)}],
+        "verification": verification,
     })
-    for client in ("codex", "claude"):
-        state["clients"][client]["status"] = "passed"
+    for client in clients:
+        state["clients"][client]["status"] = "passed" if client in accepted else "deferred"
     with journal.lock(root):
         if journal.active_transaction(root):
             raise WorkspaceError("An interrupted migration is still active")

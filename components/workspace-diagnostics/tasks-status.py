@@ -7,7 +7,10 @@ from pathlib import Path
 import re
 
 WORKSPACE = Path(__file__).resolve().parents[2]
-PHASE = re.compile(r"^(?:[-*] )?\s*Phase(?: and risk)?:\s*(.*)$", re.IGNORECASE)
+PHASE = re.compile(
+    r"^(?:[-*] )?\s*(?:\*\*)?(?:Phase(?: and risk)?|Status|Статус|Текущий этап(?: и статус)?)"
+    r"(?:\*\*)?\s*(?::|[—–-])\s*(.*)$", re.IGNORECASE
+)
 
 
 def rows(root, include_done):

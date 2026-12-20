@@ -1,0 +1,16 @@
+{
+  "id": "code-graph",
+  "version": "0.6.0",
+  "dependencies": [],
+  "private_paths": [
+    "bin/code-graph/cache/"
+  ],
+  "files": {
+    "components/code-graph/launch.py": [
+      "bin/code-graph/launch.py"
+    ],
+    "components/code-graph/code-navigation.md": [
+      "docs/runbooks/code-navigation.md"
+    ]
+  }
+}

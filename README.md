@@ -5,7 +5,7 @@
 Set up a consistent workspace for Codex and Claude Code, bring existing projects into a shared
 working model, and upgrade their AI environment as the methodology evolves.
 
-**Version 0.9.0 · MIT · Python + Git · macOS, Linux and Windows design target**
+**Version 1.0.0 · MIT · Python + Git · macOS, Linux and Windows design target**
 
 ## Why Project Workspace?
 
@@ -70,7 +70,8 @@ python3 ~/Dev/project-workspace/bin/workspace.py adopt ~/Dev/existing-project --
 ```
 
 Adoption creates missing managed files and preserves differing existing instructions and local
-content. Review the project-owned paths before finalizing.
+content. Review the project-owned paths before finalizing. Accept both clients by default or use
+`finalize --client codex` or `--client claude` for an explicitly selected-client rollout.
 
 ### Enable optional workspace safeguards
 
@@ -189,11 +190,12 @@ or live services. The GitHub workflow provides macOS, Linux and Windows jobs for
 See [Contributing](CONTRIBUTING.md), [Governance](GOVERNANCE.md) and [release distribution](public-distribution.md).
 Maintainers approve merges and releases. Suggestions and contributions are welcome.
 
-**Current status.** The 0.8.1 release passed the six-job CI matrix on macOS, Linux and Windows
+**Current status.** The 0.9.0 release passed the six-job CI matrix on macOS, Linux and Windows
 with Python 3.9 and 3.13. Native Codex instruction and task discovery and actual policy
 blocking and allowed operations have been observed. Claude Code local startup, instruction
 imports, skill and hook discovery have been observed, and isolated model-driven policy probes
-passed. Full cross-client task resumption and project-specific runtime checks remain pending.
+passed. The 1.0 acceptance workflow supports readiness for one selected client; full cross-client
+task resumption and project-specific runtime checks remain pending.
 The DBHub runtime requires a pinned dependency installation and actual connection checks.
 Transfer verification includes synthetic Git-history fixtures and real private workspace
 archives restored into isolated destinations. Restored native connections and optional code

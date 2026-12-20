@@ -7,7 +7,7 @@ the development repository's Git history.
 Create a local archive from a reviewed release tag:
 
 ```sh
-python3 bin/export-release.py v0.9.0 --output dist
+python3 bin/export-release.py v1.0.0 --output dist
 ```
 
 The command exports the tagged files and writes a SHA-256 checksum. It cannot publish to

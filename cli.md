@@ -113,11 +113,11 @@ in bin/workspace-standard/verification.json, with this structure (replace the sa
 descriptions with actual check results and evidence references). Copy `target_version` and
 `acceptance_id` from `workspace check` after applying the latest initialization or migration.
 The ID changes when a new migration is applied, including same-release component changes.
-Keep partial client results in this document until all required areas pass:
+Keep client results in this document until the selected areas pass:
 
 ```json
 {
-  "target_version": "0.9.0",
+  "target_version": "1.0.0",
   "acceptance_id": "<actual ID from workspace check>",
   "codex": {"status": "passed", "evidence": "Actual native discovery and task check"},
   "claude": {"status": "passed", "evidence": "Actual native discovery and task check"},
@@ -137,6 +137,21 @@ observed passing checks.
 python3 ~/Dev/project-workspace/bin/workspace.py finalize ~/Dev/existing-project --evidence bin/workspace-standard/verification.json
 python3 ~/Dev/project-workspace/bin/workspace.py finalize ~/Dev/existing-project --evidence bin/workspace-standard/verification.json --apply
 ```
+
+For a staged rollout, explicitly select the verified client. The default continues to require
+passing Codex, Claude Code and project evidence. The following command verifies Codex and
+project evidence, records the other client as deferred, and marks the target ready for the
+accepted scope:
+
+```sh
+python3 ~/Dev/project-workspace/bin/workspace.py finalize ~/Dev/existing-project --client codex --evidence bin/workspace-standard/codex-verification.json --apply
+```
+
+When the counterpart is verified later, use a separate evidence file with the same current
+target version and acceptance ID and specify `--client claude`. The previous acceptance and
+its evidence reference remain recorded. Inspect, check and overview expose individual client
+statuses; a ready workspace may still have a deferred client. A new upgrade begins a fresh
+acceptance cycle for the new target.
 
 Check reports per-file drift and baseline integrity, private path exclusions, company
 dependencies, installed/target versions, native client status and active transactions. Exit 0
