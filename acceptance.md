@@ -26,7 +26,9 @@ native checks where possible; synthetic fixtures establish implementation behavi
 | Legacy migration | Actual callers switched; counterpart gap list resolved or explicitly pending; original data recoverable |
 
 For a dual-client workspace, passing one client's tests does not establish dual-client readiness.
-Keep pending real environment checks visible. Avoid testing live destructive or production-write
+Record partial results in project-local evidence and bind final acceptance to the current
+`target_version` and `acceptance_id` reported by the CLI. Keep pending real environment checks
+visible. Avoid testing live destructive or production-write
 operations to establish policy behavior.
 
 ## Transfer boundaries
