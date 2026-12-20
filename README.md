@@ -24,11 +24,11 @@ reusable components and a recoverable migration lifecycle.
 **Requirements:** Python 3.9+ and a modern Git installation. Node.js is required only for the
 optional DBHub runtime and its runtime tests. No Python dependencies are required for the core CLI.
 
-Clone the distribution into a directory separate from the projects it manages (replace the URL
-with the repository's actual URL), or extract a release snapshot when available.
+Clone the distribution into a directory separate from the projects it manages, or extract a
+release snapshot when available.
 
 ```sh
-git clone YOUR_REPOSITORY_URL ~/Dev/project-workspace
+git clone https://github.com/Surkov911/project-workspace.git ~/Dev/project-workspace
 python3 ~/Dev/project-workspace/bin/workspace.py --help
 ```
 
