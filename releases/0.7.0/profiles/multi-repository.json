@@ -1,0 +1,10 @@
+{
+  "id": "multi-repository",
+  "description": "Default independent project workspace containing zero, one or several product Git repositories.",
+  "components": [
+    "core",
+    "engineering-workflows",
+    "repository-navigation",
+    "workspace-diagnostics"
+  ]
+}

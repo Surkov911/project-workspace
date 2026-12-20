@@ -1,0 +1,55 @@
+{
+  "id": "agent-roles",
+  "version": "0.5.0",
+  "dependencies": [
+    "engineering-workflows"
+  ],
+  "files": {
+    "components/agent-roles/codex/researcher.toml": [
+      ".codex/agents/researcher.toml"
+    ],
+    "components/agent-roles/claude/researcher.md": [
+      ".claude/agents/researcher.md"
+    ],
+    "components/agent-roles/codex/analyst.toml": [
+      ".codex/agents/analyst.toml"
+    ],
+    "components/agent-roles/claude/analyst.md": [
+      ".claude/agents/analyst.md"
+    ],
+    "components/agent-roles/codex/developer.toml": [
+      ".codex/agents/developer.toml"
+    ],
+    "components/agent-roles/claude/developer.md": [
+      ".claude/agents/developer.md"
+    ],
+    "components/agent-roles/codex/tester.toml": [
+      ".codex/agents/tester.toml"
+    ],
+    "components/agent-roles/claude/tester.md": [
+      ".claude/agents/tester.md"
+    ],
+    "components/agent-roles/codex/reviewer.toml": [
+      ".codex/agents/reviewer.toml"
+    ],
+    "components/agent-roles/claude/reviewer.md": [
+      ".claude/agents/reviewer.md"
+    ],
+    "components/agent-roles/codex/investigator.toml": [
+      ".codex/agents/investigator.toml"
+    ],
+    "components/agent-roles/claude/investigator.md": [
+      ".claude/agents/investigator.md"
+    ],
+    "components/agent-roles/codex/auditor.toml": [
+      ".codex/agents/auditor.toml"
+    ],
+    "components/agent-roles/claude/auditor.md": [
+      ".claude/agents/auditor.md"
+    ],
+    "components/agent-roles/roles.md": [
+      "docs/runbooks/agent-roles.md"
+    ]
+  },
+  "private_paths": []
+}

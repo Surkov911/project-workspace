@@ -1,0 +1,69 @@
+{
+  "core": {
+    "manifest": "components/core/manifest.json",
+    "scopes": [
+      "project"
+    ]
+  },
+  "company-core": {
+    "manifest": "components/company/manifest.json",
+    "scopes": [
+      "company"
+    ]
+  },
+  "engineering-workflows": {
+    "manifest": "components/engineering-workflows/manifest.json",
+    "scopes": [
+      "project",
+      "company"
+    ]
+  },
+  "repository-navigation": {
+    "manifest": "components/repository-navigation/manifest.json",
+    "scopes": [
+      "project"
+    ]
+  },
+  "workspace-diagnostics": {
+    "manifest": "components/workspace-diagnostics/manifest.json",
+    "scopes": [
+      "project",
+      "company"
+    ]
+  },
+  "agent-roles": {
+    "manifest": "components/agent-roles/manifest.json",
+    "scopes": [
+      "project",
+      "company"
+    ]
+  },
+  "database-dbhub": {
+    "manifest": "components/database-dbhub/manifest.json",
+    "scopes": [
+      "project",
+      "company"
+    ]
+  },
+  "credentials": {
+    "manifest": "components/credentials/manifest.json",
+    "scopes": [
+      "project",
+      "company"
+    ]
+  },
+  "code-graph": {
+    "manifest": "components/code-graph/manifest.json",
+    "scopes": [
+      "project",
+      "company"
+    ]
+  },
+  "workspace-transfer": {
+    "manifest": "components/workspace-transfer/manifest.json",
+    "scopes": [
+      "project",
+      "company"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "company",
+  "description": "Organization workspace containing independently initialized projects and shared organizational knowledge and optional tools.",
+  "components": [
+    "company-core",
+    "workspace-diagnostics"
+  ]
+}

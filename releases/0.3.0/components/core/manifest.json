@@ -1,0 +1,35 @@
+{
+  "id": "core",
+  "version": "0.3.0",
+  "dependencies": [],
+  "files": {
+    "templates/AGENTS.md": [
+      "AGENTS.md"
+    ],
+    "templates/CLAUDE.md": [
+      "CLAUDE.md"
+    ],
+    "templates/inventory.md": [
+      "docs/reference/workspace.md"
+    ],
+    "templates/state.md": [
+      "docs/tasks/_template/state.md"
+    ],
+    "templates/docs-index.md": [
+      "docs/README.md"
+    ],
+    "templates/memory-index.md": [
+      "bin/memory/MEMORY.md"
+    ],
+    "components/core/skills/task/SKILL.md": [
+      ".agents/skills/task/SKILL.md",
+      ".claude/skills/task/SKILL.md"
+    ]
+  },
+  "private_paths": [
+    "bin/memory/",
+    "bin/workspace-standard/",
+    "docs/tasks/",
+    "docs/reference/workspace.md"
+  ]
+}

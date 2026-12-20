@@ -1,0 +1,49 @@
+{
+  "id": "company-core",
+  "version": "0.4.0",
+  "dependencies": [],
+  "files": {
+    "components/company/AGENTS.md": [
+      "AGENTS.md"
+    ],
+    "templates/CLAUDE.md": [
+      "CLAUDE.md"
+    ],
+    "components/company/docs-index.md": [
+      "docs/README.md"
+    ],
+    "components/company/company-policy.md": [
+      "docs/runbooks/company-policy.md"
+    ],
+    "components/company/company-resources.md": [
+      "docs/reference/company-resources.md"
+    ],
+    "components/company/projects.md": [
+      "docs/reference/projects.md"
+    ],
+    "components/company/ideas.md": [
+      "docs/ideas/README.md"
+    ],
+    "templates/state.md": [
+      "docs/tasks/_template/state.md"
+    ],
+    "templates/memory-index.md": [
+      "bin/memory/MEMORY.md"
+    ],
+    "components/core/skills/task/SKILL.md": [
+      ".agents/skills/task/SKILL.md",
+      ".claude/skills/task/SKILL.md"
+    ],
+    "templates/ai-environment.md": [
+      "docs/runbooks/ai-environment.md"
+    ]
+  },
+  "private_paths": [
+    "bin/memory/",
+    "bin/workspace-standard/",
+    "docs/tasks/",
+    "docs/ideas/",
+    "docs/reference/projects.md",
+    "docs/reference/company-resources.md"
+  ]
+}

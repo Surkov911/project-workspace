@@ -1,0 +1,14 @@
+{
+  "id": "workspace-transfer",
+  "version": "0.6.0",
+  "dependencies": [],
+  "private_paths": [],
+  "files": {
+    "components/workspace-transfer/workspace-transfer.py": [
+      "bin/transfer/workspace-transfer.py"
+    ],
+    "components/workspace-transfer/workspace-transfer.md": [
+      "docs/runbooks/workspace-transfer.md"
+    ]
+  }
+}

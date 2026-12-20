@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "adopted_version": null,
+  "target_version": null,
+  "status": "uninitialized",
+  "capabilities": [],
+  "clients": {},
+  "components": {},
+  "managed_files": [],
+  "completed_migrations": [],
+  "active_migration": null,
+  "verification": [],
+  "profile": null,
+  "private_paths": []
+}

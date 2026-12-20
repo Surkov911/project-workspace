@@ -1,0 +1,5 @@
+{
+  "id": "multi-repository",
+  "description": "Workspace with independent product repositories. Begin with core and explicitly adopt additional capabilities as they are released.",
+  "components": ["core"]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "workspace-diagnostics",
+  "version": "0.5.0",
+  "dependencies": [],
+  "private_paths": [],
+  "files": {
+    "components/workspace-diagnostics/tasks-status.py": [
+      "bin/tasks/tasks-status.py"
+    ],
+    "components/workspace-diagnostics/instruction-budget.py": [
+      "bin/diagnostics/instruction-budget.py"
+    ],
+    "components/workspace-diagnostics/diagnostics.md": [
+      "docs/runbooks/diagnostics.md"
+    ]
+  }
+}

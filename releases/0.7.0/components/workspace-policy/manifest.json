@@ -1,0 +1,24 @@
+{
+  "id": "workspace-policy",
+  "version": "0.7.0",
+  "dependencies": [],
+  "private_paths": [
+    "bin/hooks/policy.local.json",
+    ".codex/hooks.json",
+    ".claude/settings.json"
+  ],
+  "files": {
+    "components/workspace-policy/policy.py": [
+      "bin/hooks/policy.py"
+    ],
+    "components/workspace-policy/configure.py": [
+      "bin/hooks/configure.py"
+    ],
+    "components/workspace-policy/policy.example.json": [
+      "bin/hooks/policy.example.json"
+    ],
+    "components/workspace-policy/workspace-policy.md": [
+      "docs/runbooks/workspace-policy.md"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "repository-navigation",
+  "version": "0.5.0",
+  "dependencies": [
+    "core"
+  ],
+  "private_paths": [
+    "docs/repository-rules/"
+  ],
+  "files": {
+    "components/repository-navigation/prepare-instructions.py": [
+      "bin/repositories/prepare-instructions.py"
+    ],
+    "components/repository-navigation/repository-instructions.md": [
+      "docs/runbooks/repository-instructions.md"
+    ],
+    "components/repository-navigation/repository-index.md": [
+      "docs/repository-rules/README.md"
+    ],
+    "components/repository-navigation/repository-AGENTS.md": [
+      "docs/repository-rules/_template/AGENTS.md"
+    ],
+    "components/repository-navigation/repository-CLAUDE.md": [
+      "docs/repository-rules/_template/CLAUDE.md"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "single-repository",
+  "description": "Legacy compatibility for an existing project whose root is itself a product repository.",
+  "components": [
+    "core"
+  ]
+}

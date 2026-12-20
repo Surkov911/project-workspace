@@ -1,0 +1,5 @@
+{
+  "id": "single-repository",
+  "description": "One product repository or a new workspace intended for one repository.",
+  "components": ["core"]
+}

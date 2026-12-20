@@ -1,0 +1,230 @@
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import shutil
+import tempfile
+import unittest
+
+KIT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(KIT / "bin"))
+import migration_engine as journal
+
+CLI = KIT / "bin/workspace.py"
+STATE = Path("bin/workspace-standard/state.json")
+
+
+class MigrationTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.parent = Path(self.temporary.name).resolve()
+
+    def cli(self, *args, status=0, cli=CLI):
+        result = subprocess.run([sys.executable, str(cli), *map(str, args)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+        return json.loads(result.stdout if status != 2 else result.stderr)
+
+    def release(self, version):
+        directory = self.parent / ("kit-" + version)
+        directory.mkdir()
+        snapshot = KIT / "releases" / version
+        if snapshot.is_dir():
+            shutil.copytree(snapshot, directory, dirs_exist_ok=True)
+        else:
+            archive = subprocess.check_output(["git", "-C", str(KIT), "archive", f"v{version}"])
+            with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
+                bundle.extractall(directory)
+        return directory / "bin/workspace.py"
+
+    def test_adopt_preserves_local_files_and_dry_run(self):
+        root = self.parent / "legacy"
+        root.mkdir()
+        (root / "AGENTS.md").write_text("# Existing custom instructions\n")
+        (root / "docs").mkdir()
+        (root / "docs/README.md").write_text("# Existing knowledge\n")
+        before = {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+        plan = self.cli("adopt", root)
+        self.assertEqual({item["path"] for item in plan["project_owned_files"]}, {"AGENTS.md", "docs/README.md"})
+        self.assertFalse((root / STATE).exists())
+        self.assertEqual({p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}, before)
+        result = self.cli("adopt", root, "--apply")
+        state = json.loads((root / STATE).read_text())
+        self.assertEqual(state["status"], "in_progress")
+        self.assertIsNone(state["adopted_version"])
+        self.assertEqual(state["profile"], "multi-repository")
+        self.assertEqual((root / "AGENTS.md").read_bytes(), before[Path("AGENTS.md")])
+        self.assertEqual((root / "docs/README.md").read_bytes(), before[Path("docs/README.md")])
+        self.assertTrue((root / "docs/runbooks/ai-environment.md").is_file())
+        self.assertTrue((root / "bin/workspace-standard/transactions" / result["transaction_id"] / "plan.json").is_file())
+        self.assertFalse(self.cli("check", root)["drift"])
+
+    def test_adopt_preserves_existing_instruction_symlink(self):
+        root = self.parent / "linked"
+        root.mkdir()
+        target = self.parent / "rules"
+        target.write_text("Existing canonical rules")
+        try:
+            (root / "AGENTS.md").symlink_to(target)
+        except OSError:
+            self.skipTest("Symlink creation is unavailable on this filesystem")
+        result = self.cli("adopt", root, "--apply")
+        self.assertTrue(any(item["path"] == "AGENTS.md" for item in result["project_owned_files"]))
+        self.assertTrue((root / "AGENTS.md").is_symlink())
+        self.assertEqual(target.read_text(), "Existing canonical rules")
+
+    def test_upgrade_corrupt_baseline_blocks_apply(self):
+        root = self.parent / "baseline"
+        self.cli("init", root, "--apply", cli=self.release("0.3.0"))
+        baseline = root / "bin/workspace-standard/baseline/AGENTS.md"
+        baseline.write_text("corrupted")
+        state = (root / STATE).read_bytes()
+        result = self.cli("upgrade", root, "--apply", status=1)
+        self.assertTrue(any(item["reason"] == "installed baseline missing or changed" for item in result["conflicts"]))
+        self.assertEqual((root / STATE).read_bytes(), state)
+
+    def test_adopt_rollback_preserves_original_files(self):
+        root = self.parent / "legacy"
+        root.mkdir()
+        (root / "AGENTS.md").write_text("# Existing\n")
+        result = self.cli("adopt", root, "--apply")
+        self.cli("rollback", root, "--transaction", result["transaction_id"], "--apply")
+        self.assertFalse((root / STATE).exists())
+        self.assertFalse((root / "CLAUDE.md").exists())
+        self.assertEqual((root / "AGENTS.md").read_text(), "# Existing\n")
+
+    def test_git_root_rollback_does_not_expose_private_journal(self):
+        root = self.parent / "legacy-git"
+        root.mkdir()
+        subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
+        (root / "AGENTS.md").write_text("# Existing\n")
+        before = subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"])
+        exclude = (root / ".git/info/exclude").read_bytes()
+        result = self.cli("adopt", root, "--profile", "single-repository", "--apply")
+        identifier = result["transaction_id"]
+        self.assertTrue((root / ".git/workspace-standard-migrations/transactions" / identifier / "plan.json").exists())
+        self.cli("rollback", root, "--transaction", identifier, "--apply")
+        self.assertEqual((root / ".git/info/exclude").read_bytes(), exclude)
+        self.assertEqual(subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"]), before)
+
+    def test_upgrade_old_release_and_local_edits(self):
+        for version in ("0.2.0", "0.3.0"):
+            with self.subTest(version=version):
+                root = self.parent / ("project-" + version)
+                self.cli("init", root, "--name", "Project custom name", "--apply", cli=self.release(version))
+                path = root / "AGENTS.md"
+                path.write_text(path.read_text().replace("# Project custom name", "# Local project name"))
+                before = path.read_bytes()
+                old_state = (root / STATE).read_bytes()
+                plan = self.cli("upgrade", root)
+                self.assertEqual(plan["source_version"], version)
+                self.assertEqual(path.read_bytes(), before)
+                self.assertEqual((root / STATE).read_bytes(), old_state)
+                self.assertIn("0.3.0-to-0.4.0", plan["migration_ids"])
+                result = self.cli("upgrade", root, "--apply")
+                self.assertEqual(result["status"], "applied")
+                self.assertIn("# Local project name", path.read_text())
+                self.assertIn("ai-environment.md", path.read_text())
+                state = json.loads((root / STATE).read_text())
+                self.assertEqual(state["target_version"], (KIT / "VERSION").read_text().strip())
+                self.assertIsNone(state["adopted_version"])
+                drift = self.cli("check", root, status=1)["drift"]
+                self.assertIn({"path": "AGENTS.md", "status": "locally modified"}, drift)
+                self.cli("rollback", root, "--transaction", result["transaction_id"], "--apply")
+                self.assertEqual(path.read_bytes(), before)
+                self.assertEqual((root / STATE).read_bytes(), old_state)
+                self.assertFalse((root / "docs/runbooks/ai-environment.md").exists())
+
+    def test_upgrade_company_and_explicit_association(self):
+        company = self.parent / "company"
+        old = self.release("0.3.0")
+        self.cli("init", company, "--profile", "company", "--apply", cli=old)
+        project = company / "project"
+        self.cli("init", project, "--apply", cli=old)
+        self.cli("upgrade", company, "--apply")
+        self.cli("upgrade", project, "--apply")
+        state = json.loads((project / STATE).read_text())
+        self.assertEqual(state["company"]["relative_root"], "..")
+        self.assertFalse(self.cli("check", project)["drift"])
+        policy = company / "docs/runbooks/company-policy.md"
+        policy.write_text(policy.read_text() + "\nCompany policy change\n")
+        self.assertTrue(self.cli("check", project, status=1)["drift"])
+        self.cli("upgrade", project, "--accept-company", "--apply")
+        self.assertFalse(self.cli("check", project)["drift"])
+
+    def test_project_adopted_before_company_exists(self):
+        company = self.parent / "company"
+        project = company / "project"
+        self.cli("init", project, "--apply", cli=self.release("0.2.0"))
+        self.cli("init", company, "--profile", "company", "--apply")
+        self.cli("upgrade", project, "--accept-company", "--apply")
+        state = json.loads((project / STATE).read_text())
+        self.assertEqual(state["company"]["relative_root"], "..")
+        self.assertIn("../docs/runbooks/company-policy.md", (project / "AGENTS.md").read_text())
+        self.assertFalse(self.cli("check", project)["drift"])
+
+    def test_conflicting_upgrade_no_mutation(self):
+        root = self.parent / "conflict"
+        self.cli("init", root, "--apply", cli=self.release("0.3.0"))
+        file = root / "AGENTS.md"
+        file.write_text(file.read_text() + "\nMy local ending\n")
+        before = file.read_bytes()
+        state = (root / STATE).read_bytes()
+        result = self.cli("upgrade", root, "--apply", status=1)
+        self.assertTrue(any(item["path"] == "AGENTS.md" for item in result["conflicts"]))
+        self.assertEqual(file.read_bytes(), before)
+        self.assertEqual((root / STATE).read_bytes(), state)
+        self.assertFalse((root / "bin/workspace-standard/active.json").exists())
+
+    def test_resume_interrupted_and_reverse(self):
+        root = self.parent / "interrupted"
+        root.mkdir()
+        (root / "first.txt").write_bytes(b"before")
+        changes = [journal.change(root, "first.txt", b"after"), journal.change(root, "second.txt", b"new")]
+        identifier = journal.new_id()
+        with journal.lock(root):
+            journal.prepare(root, changes, identifier, "test")
+            journal.apply_change(root, changes[0])
+        self.assertEqual(self.cli("resume", root)["paths"][0]["status"], "after")
+        self.cli("resume", root, "--apply")
+        self.assertEqual((root / "second.txt").read_bytes(), b"new")
+        (root / "second.txt").write_bytes(b"user changed")
+        self.cli("rollback", root, "--transaction", identifier, "--apply", status=1)
+        self.assertEqual((root / "first.txt").read_bytes(), b"after")
+        self.assertEqual((root / "second.txt").read_bytes(), b"user changed")
+        (root / "second.txt").write_bytes(b"new")
+        with journal.lock(root):
+            journal.create_exclusive(root / journal.ACTIVE, journal.json_bytes({
+                "transaction_id": identifier, "direction": "rollback"}), 0o600)
+            journal.apply_change(root, changes[1], reverse=True)
+        self.cli("resume", root, "--apply")
+        self.assertFalse((root / "second.txt").exists())
+        self.assertEqual((root / "first.txt").read_bytes(), b"before")
+
+    def test_finalize_requires_explicit_evidence_and_review(self):
+        root = self.parent / "existing"
+        root.mkdir()
+        (root / "AGENTS.md").write_text("# Existing project\n")
+        transaction = self.cli("adopt", root, "--apply")["transaction_id"]
+        evidence = root / "bin/workspace-standard/verification.json"
+        evidence.write_text(json.dumps({"codex": {"status": "passed", "evidence": "synthetic test"}}))
+        self.cli("finalize", root, "--evidence", evidence.relative_to(root), "--apply", status=2)
+        complete = {area: {"status": "passed", "evidence": "synthetic fixture"} for area in ("codex", "claude", "project")}
+        evidence.write_text(json.dumps(complete))
+        self.cli("finalize", root, "--evidence", evidence.relative_to(root), "--apply", status=1)
+        complete["reviewed_paths"] = ["AGENTS.md"]
+        evidence.write_text(json.dumps(complete))
+        self.cli("finalize", root, "--evidence", evidence.relative_to(root), "--apply")
+        state = json.loads((root / STATE).read_text())
+        self.assertEqual(state["status"], "ready")
+        self.assertEqual(state["adopted_version"], (KIT / "VERSION").read_text().strip())
+        self.assertTrue(state["completed_migrations"])
+        self.cli("rollback", root, "--transaction", transaction, "--apply", status=1)
+        self.assertEqual(json.loads((root / STATE).read_text())["status"], "ready")
+
+
+if __name__ == "__main__":
+    unittest.main()
