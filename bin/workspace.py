@@ -180,6 +180,7 @@ def overview(root, version, include_unregistered=False, verify=False):
                    "profile": state.get("profile"), "status": state.get("status"),
                    "adopted_version": state.get("adopted_version"), "target_version": state.get("target_version"),
                    "available_version": version, "capabilities": state.get("capabilities", []),
+                   "clients": state.get("clients", {}),
                    "active_transaction": journal.active_transaction(path)}
             if verify:
                 try:
@@ -508,6 +509,8 @@ def parser():
             sub.add_argument("--transaction", help="Retained transaction ID; defaults to the active transaction.")
         if operation == "finalize":
             sub.add_argument("--evidence", required=True, help="Path relative to project root to the verified acceptance JSON.")
+            sub.add_argument("--client", dest="clients", choices=("codex", "claude"), action="append",
+                             help="Accept the selected client (repeatable); default requires both clients.")
     return command
 
 

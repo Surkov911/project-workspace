@@ -131,8 +131,12 @@ class ComponentTests(unittest.TestCase):
         state = self.root / "docs/tasks/2026-12/TASK-1/state.md"
         state.parent.mkdir(parents=True)
         state.write_text("# TASK-1\n- Phase and risk: implementation\n")
+        legacy = self.root / "docs/tasks/2026-12/TASK-2/state.md"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text("# TASK-2\n- **Статус** — запланировано.\n", encoding="utf-8")
         result = self.command(self.root / "bin/tasks/tasks-status.py", "--workspace", self.root)
         self.assertEqual(result[0]["phase"], "implementation")
+        self.assertEqual(result[1]["phase"], "запланировано.")
         result = self.command(self.root / "bin/diagnostics/instruction-budget.py", "--workspace", self.root)
         self.assertTrue(any(item["path"] == "AGENTS.md" and item["status"] == "ok" for item in result["files"]))
         launcher = self.root / "bin/database/dbhub.py"

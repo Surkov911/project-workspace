@@ -25,7 +25,8 @@ native checks where possible; synthetic fixtures establish implementation behavi
 | Versioned upgrades | Installed version and component ownership recorded; migration path, local edit preservation, repeatability, recovery and client checks verified where applicable |
 | Legacy migration | Actual callers switched; counterpart gap list resolved or explicitly pending; original data recoverable |
 
-For a dual-client workspace, passing one client's tests does not establish dual-client readiness.
+An explicitly selected-client acceptance records readiness for the verified client and
+preserves the other client as deferred. Dual-client readiness requires both sets of checks.
 Record partial results in project-local evidence and bind final acceptance to the current
 `target_version` and `acceptance_id` reported by the CLI. Keep pending real environment checks
 visible. Avoid testing live destructive or production-write

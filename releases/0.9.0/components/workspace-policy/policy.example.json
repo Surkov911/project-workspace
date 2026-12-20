@@ -1,0 +1,5 @@
+{
+  "block_git": ["force_push", "hard_reset", "force_clean", "branch_delete"],
+  "protected_paths": [".git", ".git/**", "**/.git", "**/.git/**", ".env", "**/.env"],
+  "restrict_edits_to_workspace": true
+}

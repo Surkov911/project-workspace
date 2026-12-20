@@ -1,5 +1,13 @@
 # Release history
 
+## 1.0.0 — 2026-12-21
+
+- Support explicit single-client acceptance while retaining the dual-client default.
+- Record deferred client status, accepted client scope and evidence; allow counterpart acceptance later at the same installed version.
+- Show individual client status in fleet overview and recognize legacy localized task status headings.
+- Clarify the native Codex project-policy entrypoint for nested Git repositories.
+- [0.9.0 to 1.0.0 migration](migrations/0.9.0-to-1.0.0.md).
+
 ## 0.9.0 — 2026-12-20
 
 - Bind acceptance evidence to the current release and unique initialization or migration ID.

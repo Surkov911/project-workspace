@@ -175,7 +175,7 @@ class MigrationTests(unittest.TestCase):
         entry["baseline_sha256"] = hashlib.sha256(legacy).hexdigest()
         state_path.write_text(json.dumps(state))
         plan = self.cli("upgrade", project, "--apply")
-        self.assertEqual(plan["migration_ids"], ["0.8.0-to-0.8.1", "0.8.1-to-0.9.0"])
+        self.assertEqual(plan["migration_ids"], ["0.8.0-to-0.8.1", "0.8.1-to-0.9.0", "0.9.0-to-1.0.0"])
         self.assertIn("# Local project", agent.read_text())
         self.assertIn("../docs/runbooks/company-policy.md", agent.read_text())
         self.assertIn("../docs/reference/company-resources.md", agent.read_text())
@@ -273,7 +273,7 @@ class MigrationTests(unittest.TestCase):
         (root / relative).write_text(json.dumps(evidence))
         self.cli("finalize", root, "--evidence", relative, "--apply", cli=old)
         result = self.cli("upgrade", root, "--apply")
-        self.assertEqual(result["migration_ids"], ["0.8.1-to-0.9.0"])
+        self.assertEqual(result["migration_ids"], ["0.8.1-to-0.9.0", "0.9.0-to-1.0.0"])
         before = (root / STATE).read_bytes()
         self.cli("finalize", root, "--evidence", relative, "--apply", status=2)
         self.assertEqual((root / STATE).read_bytes(), before)
@@ -281,6 +281,40 @@ class MigrationTests(unittest.TestCase):
         (root / relative).write_text(json.dumps(evidence))
         self.cli("finalize", root, "--evidence", relative, "--apply")
         self.assertEqual(json.loads((root / STATE).read_text())["adopted_version"], result["target_version"])
+
+    def test_finalize_selected_client_and_accept_counterpart_later(self):
+        root = self.parent / "project"
+        result = self.cli("init", root, "--apply")
+        relative = Path("bin/workspace-standard/codex-verification.json")
+        evidence = {"target_version": result["target_version"], "acceptance_id": result["acceptance_id"],
+                    "codex": {"status": "passed", "evidence": "synthetic fixture"},
+                    "project": {"status": "passed", "evidence": "synthetic fixture"}}
+        (root / relative).write_text(json.dumps(evidence))
+        before = (root / STATE).read_bytes()
+        self.cli("finalize", root, "--evidence", relative, "--apply", status=2)
+        self.assertEqual((root / STATE).read_bytes(), before)
+        plan = self.cli("finalize", root, "--evidence", relative, "--client", "codex")
+        self.assertEqual(plan["accepted_clients"], ["codex"])
+        self.assertEqual(plan["deferred_clients"], ["claude"])
+        self.assertEqual((root / STATE).read_bytes(), before)
+        self.cli("finalize", root, "--evidence", relative, "--client", "codex", "--apply")
+        state = json.loads((root / STATE).read_text())
+        self.assertEqual(state["status"], "ready")
+        self.assertEqual(state["adopted_version"], result["target_version"])
+        self.assertEqual(state["clients"]["codex"]["status"], "passed")
+        self.assertEqual(state["clients"]["claude"]["status"], "deferred")
+        self.assertEqual(state["verification"][0]["clients"], ["codex"])
+        self.assertEqual(self.cli("overview", root)["workspaces"][0]["clients"], state["clients"])
+        other = Path("bin/workspace-standard/claude-verification.json")
+        evidence.pop("codex")
+        evidence["claude"] = {"status": "passed", "evidence": "synthetic fixture"}
+        (root / other).write_text(json.dumps(evidence))
+        self.cli("finalize", root, "--evidence", other, "--client", "claude", "--apply")
+        state = json.loads((root / STATE).read_text())
+        self.assertEqual(state["clients"]["codex"]["status"], "passed")
+        self.assertEqual(state["clients"]["claude"]["status"], "passed")
+        self.assertEqual([item["clients"] for item in state["verification"]], [["codex"], ["claude"]])
+        self.cli("finalize", root, "--evidence", other, "--client", "claude", "--apply", status=2)
 
     def test_finalize_requires_explicit_evidence_and_review(self):
         root = self.parent / "existing"

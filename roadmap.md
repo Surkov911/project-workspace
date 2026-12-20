@@ -1,6 +1,6 @@
 # Target architecture and delivery roadmap
 
-**Status:** Proposed evolution of the 0.1.0 initialization kit. The 0.9.0 kit implements the documented methodology, bootstrap skills, starter templates,
+**Status:** Proposed evolution of the 0.1.0 initialization kit. The 1.0.0 kit implements the documented methodology, bootstrap skills, starter templates,
 migration contract, company hierarchy, CLI for inspect, init, check, adopt, upgrade, resume, rollback and finalize, and a reusable component catalog. Subsequent automation and
 remaining validation follow the roadmap below. See the [CLI guide](cli.md).
 
@@ -145,7 +145,7 @@ configuration. Prototype the needed cases before selecting a dependency.
 | 0.7 | Additional native policy adapters and selected real project pilots | Native hook, data access and effective permission verification in actual selected projects |
 | 0.8 | Pilot refinements and platform validation | Linux and Windows runtime evidence and fixes |
 | 0.9 | Release candidate and migration stabilization | Repeatable upgrades, contribution checks and public snapshot review |
-| 1.0 | Validated reusable release | Both client profiles, cross-client task resume, real project adoption and upgrade from a prior version, portability evidence for supported transfer capability |
+| 1.0 | Validated reusable release with selected-client acceptance | Codex task resumption, real project adoption and upgrade, repository and worktree verification, portability evidence for selected transfer capability; Claude model-mediated cross-client acceptance remains a separate follow-up |
 
 These are roadmap milestones rather than a promise that each capability must be released
 under those exact numbers. Apply the semantic version rules to actual compatibility changes.
