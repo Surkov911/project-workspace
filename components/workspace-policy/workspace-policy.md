@@ -37,7 +37,12 @@ python3 bin/hooks/diagnose.py --native-codex
 python3 bin/hooks/diagnose.py --native-codex --cwd ./api
 ```
 
-The last form is useful for a nested product checkout that actually exists. The diagnostic
+The last form is useful for a nested product checkout that actually exists. Codex may stop
+loading ancestor project configuration at a nested product Git root. Start Codex at the
+workspace root for the workspace policy and use explicit repository working directories or
+`git -C` for product operations. If a separate native session starts in a checkout, review and
+verify the applicable native hook discovery for that checkout before relying on the policy.
+The diagnostic
 validates the local policy and checks that the generated registration still matches the
 installed interpreter and script paths. The optional local Codex app-server check reads only
 configuration-layer and hook-discovery status, without a model request or settings mutation.

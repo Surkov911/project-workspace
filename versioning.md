@@ -55,7 +55,9 @@ in workspace backup.
 
 - Versions use the release number without a prefix. An unregistered installation has a null
   adopted_version. Status is uninitialized, in_progress, failed, or ready. A ready state
-  identifies the fully verified adopted version for the enabled capability and client scope.
+  identifies the fully verified adopted version for the enabled capabilities and explicitly
+  accepted client scope. The unselected client is deferred and can be accepted later at the
+  same version with separate evidence.
 - The acceptance_id identifies one initialization or migration, including a same-release
   component change. Acceptance evidence must identify the current target_version and
   acceptance_id before finalization.
