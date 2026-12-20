@@ -5,7 +5,7 @@
 Set up a consistent workspace for Codex and Claude Code, bring existing projects into a shared
 working model, and upgrade their AI environment as the methodology evolves.
 
-**Version 0.8.1 · MIT · Python + Git · macOS, Linux and Windows design target**
+**Version 0.9.0 · MIT · Python + Git · macOS, Linux and Windows design target**
 
 ## Why Project Workspace?
 
@@ -183,20 +183,21 @@ python3 bin/test.py
 ```
 
 The test entrypoint checks component contracts, native metadata and release snapshots, then
-runs 40 synthetic workspace, component, migration and transfer regression tests for this release. It does not need credentials
+runs synthetic workspace, component, migration and transfer regression tests. It does not need credentials
 or live services. The GitHub workflow provides macOS, Linux and Windows jobs for pull requests.
 
 See [Contributing](CONTRIBUTING.md), [Governance](GOVERNANCE.md) and [release distribution](public-distribution.md).
 Maintainers approve merges and releases. Suggestions and contributions are welcome.
 
-**Current status.** The core workflow and automated migration tests have been exercised locally
-on macOS. The Windows/Linux implementation paths and CI matrix are prepared, but their real jobs
-remain to be run. Codex discovered the project instructions and all 12 generated skills. Claude Code strict
-validation passed for the generated skills and roles; authenticated session verification is
-still pending. The DBHub runtime requires a pinned dependency
-installation and actual project-specific connection checks. Transfer fixtures verify an archive
-restore into a new path with local Git history and company association preserved. Actual
-restored native connections and optional code graph indexing require destination verification.
+**Current status.** The 0.8.1 release passed the six-job CI matrix on macOS, Linux and Windows
+with Python 3.9 and 3.13. Native Codex instruction and task discovery and actual policy
+blocking and allowed operations have been observed. Claude Code local startup, instruction
+imports, skill and hook discovery have been observed, and isolated model-driven policy probes
+passed. Full cross-client task resumption and project-specific runtime checks remain pending.
+The DBHub runtime requires a pinned dependency installation and actual connection checks.
+Transfer verification includes synthetic Git-history fixtures and real private workspace
+archives restored into isolated destinations. Restored native connections and optional code
+graph indexing require destination verification.
 
 ## License
 

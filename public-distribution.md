@@ -7,7 +7,7 @@ the development repository's Git history.
 Create a local archive from a reviewed release tag:
 
 ```sh
-python3 bin/export-release.py v0.8.1 --output dist
+python3 bin/export-release.py v0.9.0 --output dist
 ```
 
 The command exports the tagged files and writes a SHA-256 checksum. It cannot publish to
@@ -22,5 +22,7 @@ code outside the distribution. Preserve the MIT license and founder copyright no
 
 After the actual public repository is created, set its URL in the installation examples,
 configure maintainer access and branch protections according to [governance](GOVERNANCE.md),
-then run the [contributor checks](CONTRIBUTING.md). The first public publication and hosting
+then run the [contributor checks](CONTRIBUTING.md). With immutable releases enabled, create a
+draft, attach the reviewed archive and checksum, verify both and publish the draft. The first
+public publication and hosting
 settings require the owner's explicit authorization.

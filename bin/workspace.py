@@ -148,6 +148,7 @@ def inspect(root, version, company_scope=False):
     info["adopted_version"] = state.get("adopted_version") if state else None
     info["target_version"] = state.get("target_version") if state else None
     info["status"] = state.get("status") if state else "unregistered"
+    info["acceptance_id"] = state.get("acceptance_id") if state else None
     info["clients"] = state.get("clients", {}) if state else {}
     info["capabilities"] = state.get("capabilities", []) if state else []
     info["components"] = state.get("components", {}) if state else {}
@@ -393,6 +394,7 @@ def initial_state(info, profile, name, purpose, component, company, managed, ver
     state.update({
         "target_version": version,
         "status": "in_progress",
+        "acceptance_id": journal.new_id(),
         "capabilities": profile["components"],
         "clients": {"codex": {"status": "pending"}, "claude": {"status": "pending"}},
         "components": component["components"],
@@ -474,6 +476,7 @@ def initialize(args, root, version):
     create_file(existing_path(root, STATE), (json.dumps(state, indent=2) + "\n").encode())
     info["target_version"] = version
     info["status"] = state["status"]
+    info["acceptance_id"] = state["acceptance_id"]
     return info, 0
 
 

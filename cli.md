@@ -110,10 +110,15 @@ a blocked change manually; no automatic overwrite of a conflict is supported.
 Init, adopt and upgrade record an in-progress target version. Complete actual project facts,
 native discovery and project acceptance before finalizing. Keep evidence private, for example
 in bin/workspace-standard/verification.json, with this structure (replace the sample
-descriptions with actual check results and evidence references):
+descriptions with actual check results and evidence references). Copy `target_version` and
+`acceptance_id` from `workspace check` after applying the latest initialization or migration.
+The ID changes when a new migration is applied, including same-release component changes.
+Keep partial client results in this document until all required areas pass:
 
 ```json
 {
+  "target_version": "0.9.0",
+  "acceptance_id": "<actual ID from workspace check>",
   "codex": {"status": "passed", "evidence": "Actual native discovery and task check"},
   "claude": {"status": "passed", "evidence": "Actual native discovery and task check"},
   "project": {"status": "passed", "evidence": "Actual scope, repository and privacy checks"},
@@ -122,7 +127,8 @@ descriptions with actual check results and evidence references):
 ```
 
 Include every preserved project-owned file and modified managed path that was reviewed.
-Finalize validates the supplied evidence, required reviewed paths and blocking drift, then
+Finalize validates the target version, current acceptance ID, passing evidence, required
+reviewed paths and blocking drift, then
 records the adopted version and completed migration IDs without changing product files.
 The tool cannot independently establish the truth of manually supplied evidence; only record
 observed passing checks.
@@ -150,9 +156,12 @@ baseline, forward and reverse recovery, safe rollback, explicit company contract
 evidence-gated finalization. A legacy Git-root fixture confirms that rollback restores the
 original local exclusion and leaves the saved journal outside the tracked tree.
 
-Codex native discovery was verified for the generated v0.5.0 root instructions and all 12 project skills. Claude Code strict native component validation passed for the generated skills and seven roles. Claude Code 2.1.352 rejected the isolated invocation at
-authentication; real Claude verification remains pending. Synthetic evidence fixtures do
-not establish actual native client readiness.
+Native Codex instruction and task discovery and actual policy delivery passed in selected
+workspaces. Claude Code local startup and policy discovery passed, and isolated model-driven
+policy probes returned both expected decisions. Actual cross-client task resumption and
+project-specific capability checks remain pending. The public 0.8.1 release passed the six-job
+CI matrix on macOS, Linux and Windows. Synthetic fixtures establish implementation behavior;
+record actual native results for each destination.
 
 The portable test entrypoint validates component contracts, native metadata and release
 snapshots. See [Contributing](CONTRIBUTING.md) for cross-platform CI and contribution checks.

@@ -1,5 +1,13 @@
 # Release history
 
+## 0.9.0 — 2026-12-20
+
+- Bind acceptance evidence to the current release and unique initialization or migration ID.
+- Reject stale or copied acceptance documents, including after same-release component upgrades.
+- Recheck the evidence file before finalization and validate its JSON structure.
+- Document actual native discovery and cross-platform CI evidence and preserve pending client checks.
+- [0.8.1 to 0.9.0 migration](migrations/0.8.1-to-0.9.0.md).
+
 ## 0.8.1 — 2026-12-20
 
 - Use portable Markdown paths for company links and user-scoped bootstrap instructions.

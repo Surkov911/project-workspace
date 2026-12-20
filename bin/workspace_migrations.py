@@ -62,6 +62,7 @@ def pending_state(state, migration_ids, source, version, identifier):
     state.update({
         "status": "in_progress",
         "target_version": version,
+        "acceptance_id": identifier,
         "active_migration": {
             "migration_ids": combined,
             "steps": list(steps.values()),
@@ -91,6 +92,7 @@ def finish_plan(args, root, changes, result, state, identifier, expected_state):
         journal.prepare(root, changes, identifier, args.operation)
         execution, status = journal.execute(root, identifier, apply=True)
     result["transaction_id"] = identifier
+    result["acceptance_id"] = state["acceptance_id"]
     result["status"] = execution.get("status", "in_progress")
     result["verification_status"] = state["status"]
     return result, status
@@ -350,18 +352,28 @@ def finalize(args, root, version):
     if evidence_data is None:
         raise WorkspaceError("Acceptance evidence is missing")
     evidence = json.loads(evidence_data)
+    if not isinstance(evidence, dict):
+        raise WorkspaceError("Acceptance evidence must be a JSON object")
+    if evidence.get("target_version") != version:
+        raise WorkspaceError("Acceptance evidence belongs to a different target release")
+    acceptance_id = state.get("acceptance_id")
+    if not acceptance_id or evidence.get("acceptance_id") != acceptance_id:
+        raise WorkspaceError("Acceptance evidence belongs to a different initialization or migration")
     for area in ("codex", "claude", "project"):
         item = evidence.get(area, {})
-        if item.get("status") != "passed" or not isinstance(item.get("evidence"), str) or not item["evidence"].strip():
+        if not isinstance(item, dict) or item.get("status") != "passed" or not isinstance(item.get("evidence"), str) or not item["evidence"].strip():
             raise WorkspaceError(f"Missing passing acceptance evidence: {area}")
     report = ws.check(root, version)
     blockers = [item for item in report["drift"] if item["status"] != "locally modified"]
-    reviewed = set(evidence.get("reviewed_paths", []))
+    reviewed_paths = evidence.get("reviewed_paths", [])
+    if not isinstance(reviewed_paths, list) or any(not isinstance(path, str) for path in reviewed_paths):
+        raise WorkspaceError("reviewed_paths must be a list of workspace-relative paths")
+    reviewed = set(reviewed_paths)
     required = {item["path"] for item in state.get("project_owned_files", [])}
     required.update(item["path"] for item in report["drift"] if item["status"] == "locally modified")
     if required - reviewed:
         blockers.append({"status": "local/project-owned paths require review", "paths": sorted(required - reviewed)})
-    result = {"operation": "finalize", "target_version": version, "blockers": blockers}
+    result = {"operation": "finalize", "target_version": version, "acceptance_id": acceptance_id, "blockers": blockers}
     if blockers or not args.apply:
         return result, 1 if blockers else 0
     active = state.get("active_migration") or {}
@@ -383,6 +395,8 @@ def finalize(args, root, version):
             raise WorkspaceError("An interrupted migration is still active")
         if file_content(existing_path(root, ws.STATE)) != expected_state:
             raise WorkspaceError("Installed state changed during verification")
+        if file_content(existing_path(root, args.evidence)) != evidence_data:
+            raise WorkspaceError("Acceptance evidence changed during verification")
         entry = journal.change(root, ws.STATE, journal.json_bytes(state), 0o600)
         if entry:
             journal.apply_change(root, entry)

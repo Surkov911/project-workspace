@@ -56,6 +56,9 @@ in workspace backup.
 - Versions use the release number without a prefix. An unregistered installation has a null
   adopted_version. Status is uninitialized, in_progress, failed, or ready. A ready state
   identifies the fully verified adopted version for the enabled capability and client scope.
+- The acceptance_id identifies one initialization or migration, including a same-release
+  component change. Acceptance evidence must identify the current target_version and
+  acceptance_id before finalization.
 - Each managed_files entry identifies a workspace-relative path, ownership (standard or
   generated), component ID, baseline SHA-256 and optional baseline path. Use a logical
   repository mapping for external checkouts when needed.

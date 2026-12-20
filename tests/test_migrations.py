@@ -175,7 +175,7 @@ class MigrationTests(unittest.TestCase):
         entry["baseline_sha256"] = hashlib.sha256(legacy).hexdigest()
         state_path.write_text(json.dumps(state))
         plan = self.cli("upgrade", project, "--apply")
-        self.assertEqual(plan["migration_ids"], ["0.8.0-to-0.8.1"])
+        self.assertEqual(plan["migration_ids"], ["0.8.0-to-0.8.1", "0.8.1-to-0.9.0"])
         self.assertIn("# Local project", agent.read_text())
         self.assertIn("../docs/runbooks/company-policy.md", agent.read_text())
         self.assertIn("../docs/reference/company-resources.md", agent.read_text())
@@ -232,15 +232,68 @@ class MigrationTests(unittest.TestCase):
         self.assertFalse((root / "second.txt").exists())
         self.assertEqual((root / "first.txt").read_bytes(), b"before")
 
+    def test_finalize_rejects_stale_or_other_workspace_evidence(self):
+        root = self.parent / "first"
+        other = self.parent / "second"
+        initialized = self.cli("init", root, "--apply")
+        self.cli("init", other, "--apply")
+        evidence = {area: {"status": "passed", "evidence": "synthetic fixture"}
+                    for area in ("codex", "claude", "project")}
+        evidence.update(target_version=initialized["target_version"], acceptance_id=initialized["acceptance_id"])
+        relative = Path("bin/workspace-standard/verification.json")
+        (root / relative).write_text(json.dumps(evidence))
+        (other / relative).write_text(json.dumps(evidence))
+        other_before = (other / STATE).read_bytes()
+        self.cli("finalize", other, "--evidence", relative, "--apply", status=2)
+        self.assertEqual((other / STATE).read_bytes(), other_before)
+        self.cli("finalize", root, "--evidence", relative, "--apply")
+        upgraded = self.cli("upgrade", root, "--with", "workspace-policy", "--apply")
+        self.assertNotEqual(upgraded["acceptance_id"], initialized["acceptance_id"])
+        self.assertEqual(self.cli("check", root)["acceptance_id"], upgraded["acceptance_id"])
+        before = (root / STATE).read_bytes()
+        self.cli("finalize", root, "--evidence", relative, "--apply", status=2)
+        self.assertEqual((root / STATE).read_bytes(), before)
+        evidence["acceptance_id"] = upgraded["acceptance_id"]
+        evidence["target_version"] = "0.0.0"
+        (root / relative).write_text(json.dumps(evidence))
+        self.cli("finalize", root, "--evidence", relative, "--apply", status=2)
+        self.assertEqual((root / STATE).read_bytes(), before)
+        evidence["target_version"] = upgraded["target_version"]
+        (root / relative).write_text(json.dumps(evidence))
+        self.cli("finalize", root, "--evidence", relative, "--apply")
+        self.assertEqual(json.loads((root / STATE).read_text())["status"], "ready")
+
+    def test_old_acceptance_is_invalid_after_release_upgrade(self):
+        root = self.parent / "old-project"
+        old = self.release("0.8.1")
+        self.cli("init", root, "--apply", cli=old)
+        relative = Path("bin/workspace-standard/verification.json")
+        evidence = {area: {"status": "passed", "evidence": "synthetic fixture"}
+                    for area in ("codex", "claude", "project")}
+        (root / relative).write_text(json.dumps(evidence))
+        self.cli("finalize", root, "--evidence", relative, "--apply", cli=old)
+        result = self.cli("upgrade", root, "--apply")
+        self.assertEqual(result["migration_ids"], ["0.8.1-to-0.9.0"])
+        before = (root / STATE).read_bytes()
+        self.cli("finalize", root, "--evidence", relative, "--apply", status=2)
+        self.assertEqual((root / STATE).read_bytes(), before)
+        evidence.update(target_version=result["target_version"], acceptance_id=result["acceptance_id"])
+        (root / relative).write_text(json.dumps(evidence))
+        self.cli("finalize", root, "--evidence", relative, "--apply")
+        self.assertEqual(json.loads((root / STATE).read_text())["adopted_version"], result["target_version"])
+
     def test_finalize_requires_explicit_evidence_and_review(self):
         root = self.parent / "existing"
         root.mkdir()
         (root / "AGENTS.md").write_text("# Existing project\n")
-        transaction = self.cli("adopt", root, "--apply")["transaction_id"]
+        result = self.cli("adopt", root, "--apply")
+        transaction = result["transaction_id"]
         evidence = root / "bin/workspace-standard/verification.json"
-        evidence.write_text(json.dumps({"codex": {"status": "passed", "evidence": "synthetic test"}}))
+        evidence.write_text(json.dumps({"target_version": result["target_version"], "acceptance_id": result["acceptance_id"],
+                                        "codex": {"status": "passed", "evidence": "synthetic test"}}))
         self.cli("finalize", root, "--evidence", evidence.relative_to(root), "--apply", status=2)
         complete = {area: {"status": "passed", "evidence": "synthetic fixture"} for area in ("codex", "claude", "project")}
+        complete.update(target_version=result["target_version"], acceptance_id=result["acceptance_id"])
         evidence.write_text(json.dumps(complete))
         self.cli("finalize", root, "--evidence", evidence.relative_to(root), "--apply", status=1)
         complete["reviewed_paths"] = ["AGENTS.md"]
